@@ -5,6 +5,6 @@ return [
     'porta'   => 3306,
     'banco'   => 'pagemind',
     'usuario' => 'root',
-    'senha'   => '',
+    'senha'   => 'alunolab',
     'ssl_ca'  => null,
 ];
