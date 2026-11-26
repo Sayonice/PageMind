@@ -4,16 +4,27 @@ function conectarBanco(): PDO
 {
     $arquivoConfig = __DIR__ . '/config.php';
 
-    if (!file_exists($arquivoConfig)) {
+    if (getenv('DB_HOST')) {
+        // Nuvem (Render): lê as variáveis de ambiente
+        $config = [
+            'host'    => getenv('DB_HOST'),
+            'porta'   => getenv('DB_PORT') ?: '3306',
+            'banco'   => getenv('DB_NAME'),
+            'usuario' => getenv('DB_USER'),
+            'senha'   => getenv('DB_PASS'),
+            'ssl_ca'  => getenv('DB_SSL_CA') ?: '',
+        ];
+    } elseif (file_exists($arquivoConfig)) {
+        // Local (XAMPP): usa o config.php de sempre
+        $config = require $arquivoConfig;
+    } else {
         http_response_code(500);
         echo json_encode([
             'sucesso' => false,
-            'mensagem' => 'Arquivo config.php não encontrado. Copie config.local.php ou config.nuvem.php para config.php.'
+            'mensagem' => 'Configuração do banco não encontrada.'
         ]);
         exit;
     }
-
-    $config = require $arquivoConfig;
 
     $dsn = "mysql:host={$config['host']};port={$config['porta']};dbname={$config['banco']};charset=utf8mb4";
 
